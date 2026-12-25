@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Okey Masası</title>
+<meta name="claude:search" content="Üç boyutlu online okey oyunu: düz okey ve 101 okey. Oyuncu lobi kurar, isterse şifre koyar, davet linkiyle arkadaşlarını çağırır, açık odaları görür ya da botlara karşı oynar. Turkish Okey (rummikub-like tile game) on a 3D felt table with wooden racks, tea glasses, online rooms, passwords and bots.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--tas:#f5edda;--ink:#1c1a1d;--red:#c31c28;--blue:#1c58c9;--gold:#e9b44c;--dark:#1a0f0b;--line:#cdbf9f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--dark);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:8px 16px;background:#e6dabd;font-weight:500}
+button:hover{filter:brightness(1.05)}button:disabled{opacity:.42;cursor:default;filter:none}
+button.ana{background:var(--red);color:#fff;font-weight:700}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input{width:100%;min-height:46px;border:2px solid var(--line);border-radius:10px;background:#fffaf0;padding:8px 12px;-webkit-user-select:text;user-select:text}
+h1,h2{font:400 44px/1.05 "Alfa Slab One",Rubik,serif;margin:0}h2{font-size:26px}
+p{margin:0}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;display:flex;flex-direction:row}
+#orta{flex:1;display:flex;flex-direction:column;position:relative}
+#sahne{flex:1;position:relative;overflow:hidden;min-height:0}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#menu{width:min(400px,46vw);background:var(--tas);overflow-y:auto;padding:28px 26px calc(20px + env(safe-area-inset-bottom,0px));padding-left:max(26px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:18px;box-shadow:6px 0 24px #0007;z-index:3}
+#menu>section{display:flex;flex-direction:column;gap:14px}
+#menu small{font-size:14px;color:#5e5340}
+.dizi{display:flex;flex-direction:column;gap:10px}.yan{display:flex;gap:10px;align-items:center}.yan>*{flex:1}
+label{display:block;font-weight:500;font-size:15px}label>input{margin-top:5px;font-weight:400}
+.sec{border:0;padding:0;margin:0}.sec legend{padding:0;font-weight:500;font-size:15px;margin-bottom:5px}
+.sec div{display:flex;gap:6px}.sec button{flex:1;padding:6px 8px;background:#e6dabd}
+.sec button[aria-pressed=true]{background:var(--ink);color:#fff}
+.oda{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:10px 14px;background:#fffaf0;border:2px solid var(--line)}
+.oda b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.oda span{font-size:14px;color:#5e5340}.oda div{flex:1}.oda em{font-style:normal;font-weight:700;color:var(--blue)}
+.bos{border:2px dashed var(--line);border-radius:12px;padding:18px 14px;text-align:center;color:#5e5340}
+.koltuk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.koltuk>div{background:#fffaf0;border:2px solid var(--line);border-radius:12px;padding:10px 12px;min-height:84px;display:flex;flex-direction:column;justify-content:space-between}
+.koltuk b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.koltuk .bosk{border-style:dashed;background:none;color:#5e5340}.koltuk button{min-height:44px;padding:4px 10px;font-size:14px}
+.kod{font:400 34px/1 "Alfa Slab One",serif;color:var(--blue);letter-spacing:.04em;-webkit-user-select:text;user-select:text;text-transform:uppercase}
+.renk{display:flex;gap:10px}.renk{flex:none!important}.renk button{flex:none;width:44px;padding:0;border-radius:50%;border:3px solid transparent}.renk button[aria-pressed=true]{border-color:var(--ink)}
+#kural{line-height:1.5}#kural h3{margin:0 0 4px;font-size:17px}#kural p{font-size:15px}
+#durum{font-size:14px;color:#5e5340;margin-top:auto;padding-top:8px}
+@media (max-aspect-ratio:1/1){#app[data-ekran=menu]{flex-direction:column-reverse}#app[data-ekran=menu] #orta{flex:0 0 34%}#menu{width:100%;flex:1;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px #0007}h1{font-size:36px}}
+</style>
+<div id="app" data-ekran="menu">
+<main id="menu">
+  <section id="s-ana">
+    <h1>Okey Masası</h1>
+    <label>Adın<input id="ad" maxlength="14" autocomplete="off" placeholder="Masada görünecek ad"></label>
+    <div class="dizi">
+      <button class="ana" data-git="kur">Masa kur, arkadaşlarını çağır</button>
+      <button data-git="odalar" id="b-odalar">Online odalar</button>
+      <button data-git="kod">Kodla katıl</button>
+      <button data-git="bot">Botlara karşı oyna</button>
+      <button data-git="kural">Nasıl oynanır?</button>
+    </div>
+    <div class="yan"><small>Masa rengi</small><div class="renk" id="renk"></div></div>
+  </section>
+  <section id="s-kur" hidden>
+    <h2 id="kur-b">Masa kur</h2>
+    <fieldset class="sec"><legend>Oyun</legend><div id="o-mode"></div></fieldset>
+    <fieldset class="sec" id="f-hands"><legend>El sayısı</legend><div id="o-hands"></div></fieldset>
+    <fieldset class="sec" id="f-start"><legend>Başlangıç puanı</legend><div id="o-start"></div></fieldset>
+    <fieldset class="sec"><legend>Hamle süresi</legend><div id="o-sec"></div></fieldset>
+    <label class="on">Masa adı<input id="masa" maxlength="24" autocomplete="off"></label>
+    <fieldset class="sec on"><legend>Kimler girebilir?</legend><div id="o-lock"></div></fieldset>
+    <label class="on" id="l-pw">Oda şifresi<input id="oda-sifre" maxlength="20" autocomplete="off"></label>
+    <div class="yan"><button data-git="ana">Geri</button><button class="ana" id="kur-tamam">Lobiyi oluştur</button></div>
+  </section>
+  <section id="s-odalar" hidden>
+    <h2>Online odalar</h2><div class="dizi" id="liste"></div>
+    <div class="yan"><button data-git="ana">Geri</button><button class="ana" data-git="kur">Masa kur</button></div>
+  </section>
+  <section id="s-kod" hidden>
+    <h2>Masaya katıl</h2>
+    <label>Adın<input id="ad2" maxlength="14" autocomplete="off" placeholder="Masada görünecek ad"></label>
+    <label>Oda kodu<input id="kod" maxlength="5" autocomplete="off" autocapitalize="none" placeholder="Örnek: k7m2p"></label>
+    <div class="yan"><button data-git="ana">Geri</button><button class="ana" id="kod-tamam">Katıl</button></div>
+  </section>
+  <section id="s-bekle" hidden>
+    <h2 id="bekle-b">Masaya bağlanılıyor</h2><p id="bekle-t"></p>
+    <label id="bekle-pw" hidden>Oda şifresi<input id="gir-sifre" maxlength="20" autocomplete="off"></label>
+    <div class="yan"><button id="bekle-iptal">Vazgeç</button><button class="ana" id="bekle-tamam" hidden>Masaya otur</button></div>
+  </section>
+  <section id="s-lobi" hidden>
+    <h2 id="lobi-b"></h2>
+    <div><small>Oda kodu</small><div class="kod" id="lobi-kod"></div><small id="lobi-bilgi"></small></div>
+    <button id="davet">Davet linkini kopyala</button>
+    <input id="davet-link" readonly hidden aria-label="Davet linki">
+    <small id="davet-not" hidden></small>
+    <div class="koltuk" id="koltuk"></div>
+    <div class="yan"><button id="lobi-cik">Ayrıl</button><button class="ana" id="basla">Oyunu başlat</button></div>
+  </section>
+  <section id="s-kural" hidden>
+    <h2>Nasıl oynanır?</h2>
+    <div id="kural" class="dizi">
+      <div><h3>Hamleler</h3><p>Sıra sendeyken ortadaki desteye ya da soldaki atılan taşa dokunup taş al. Taşlarını ıstakada sürükleyerek diz. Atacağın taşı sağdaki parlayan alana sürükle.</p></div>
+      <div><h3>Okey</h3><p>Göstergenin bir fazlası okeydir ve her taşın yerine geçer. Yıldızlı taş (sahte okey), okeyin asıl sayısı yerine kullanılır.</p></div>
+      <div><h3>Düz okey</h3><p>14 taşın tamamını üçlü ve dörtlü perlere ya da 7 çifte ayır, 15. taşı ortaya bırakıp bitir. Normal bitişte rakipler 2, okey atarak ya da çiftle bitişte 4, ikisi birlikteyse 8 puan kaybeder. Gösterge göstermek 1 puan düşürür. Birinin puanı bitince oyun biter.</p></div>
+      <div><h3>101 okey</h3><p>Perlerinin toplamı en az 101 olunca ya da 5 çiftin olunca elini açarsın. Perleri ıstakada aralarında boşluk bırakarak diz ve “Per aç”a bas. Açtıktan sonra taş seçip masadaki pere dokunarak işlersin. Taşlarını ilk bitiren −101 alır, elini açamayan 202 ceza yer. İşlek taş ya da okey atmanın cezası 101. En düşük puan kazanır.</p></div>
+    </div>
+    <button data-git="ana">Geri</button>
+  </section>
+  <p id="durum" role="status"></p>
+</main>
+<style>
+#ust{position:absolute;inset:0 0 auto 0;display:flex;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top,0px));pointer-events:none;align-items:flex-start;z-index:2}
+#ust>*{pointer-events:auto}#ust button{background:#2a1a13e6;color:#fbeed3;padding:6px 14px;font-size:15px}
+#okeybilgi{background:#2a1a13e6;color:#fbeed3;border-radius:10px;min-height:44px;padding:4px 12px;display:flex;gap:9px;align-items:center;font-size:14px;margin-right:auto}
+.tas{display:inline-grid;place-items:center;width:27px;height:36px;border-radius:5px;background:var(--tas);font:700 20px/1 Rubik,sans-serif;box-shadow:inset 0 -2px #d3c39d}
+.tas.ok{background:#ffd98f}.r0{color:#c31c28}.r1{color:#191a1d}.r2{color:#1c58c9}.r3{color:#b57800}
+.kisi{position:absolute;transform:translate(-50%,-50%);background:#2a1a13e6;color:#fbeed3;border-radius:12px;padding:5px 11px 7px;font-size:14px;line-height:1.25;width:max-content;max-width:132px;pointer-events:none;z-index:1;border:2px solid transparent}
+.kisi b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.kisi.sira{border-color:var(--gold);background:#4a2a12f2}
+.kisi i{display:block;height:4px;border-radius:2px;background:#ffffff2e;margin-top:4px;overflow:hidden}.kisi i::before{content:"";display:block;height:100%;width:var(--k,0%);background:var(--gold)}
+.balon{position:absolute;transform:translate(-50%,-50%);background:#fffaf0;color:var(--ink);border-radius:14px;padding:8px 13px;font-size:15px;max-width:210px;z-index:3;box-shadow:0 4px 14px #0008;overflow-wrap:anywhere;pointer-events:none}
+#alt{display:flex;gap:8px;align-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:#2a1a13;color:#fbeed3;flex-wrap:wrap;justify-content:center}
+#alt button{background:#5b3a28;color:#fbeed3;padding:8px 14px}#alt button.ana{background:var(--red);color:#fff}
+#bilgi{flex:1 1 150px;text-align:center;font-size:15px;min-height:22px}
+@media(max-width:620px){#bilgi{order:-1;flex-basis:100%}#alt button{flex:1;padding:8px 6px;font-size:15px}.kisi{max-width:104px;padding:4px 8px 6px;font-size:13px}.kisi b{font-size:14px}#ust{flex-wrap:wrap}#ust button{padding:6px 12px}#cik{margin-right:auto}#okeybilgi{order:9;flex-basis:auto}#ust::after{content:"";order:8;flex-basis:100%;height:0}}
+#tost{position:absolute;left:50%;top:27%;width:max-content;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 16px;max-width:88%;z-index:6;text-align:center}
+#perde{position:absolute;inset:0;background:#120906b8;display:grid;place-items:center;z-index:5;padding:14px}
+#kart{background:var(--tas);border-radius:16px;padding:22px;width:min(520px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px}
+#kart table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#kart th{font-size:14px;font-weight:500;color:#5e5340;text-align:right}#kart td{padding:9px 0;border-top:2px solid var(--line);text-align:right;font-weight:500}#kart :is(td,th):first-child{text-align:left}#kart tr.k td{color:var(--red);font-weight:700}
+.perler{display:flex;flex-wrap:wrap;gap:10px}.perler>span{display:flex;gap:2px}
+#sohbet .hazir{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<div id="orta">
+  <div id="sahne">
+    <canvas id="c" aria-label="Okey masası"></canvas>
+    <div id="oyun" hidden>
+      <div id="ust"><button id="cik">Kalk</button><div id="okeybilgi"></div><button id="davet2">Davet</button><button id="konus">Sohbet</button><button id="ses" aria-pressed="true">Ses açık</button></div>
+      <div id="kisiler"></div>
+    </div>
+    <div id="tost" role="status" hidden></div>
+    <div id="perde" hidden><div id="kart" role="dialog" aria-modal="true"></div></div>
+  </div>
+  <div id="alt" hidden>
+    <button id="d-seri">Seri diz</button><button id="d-cift">Çift diz</button>
+    <div id="bilgi" role="status"></div>
+    <button id="h-goster">Gösterge göster</button><button id="h-geri">Taşı geri ver</button><button id="h-ac" class="ana">Per aç</button><button id="h-isle">Taşı işle</button><button id="h-bitir" class="ana">Eli bitir</button><button id="h-at">Taşı at</button>
+  </div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="engine.js"></script>
+<script src="scene.js"></script>
+<script src="net.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
